@@ -1,0 +1,21 @@
+[project]
+name = "bhi-agents-team"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "agno>=2.0.4",
+    "crawl4ai>=0.7.4",
+    "ddgs>=9.5.2",
+    "hackernews>=2.0.0",
+    "pgvector>=0.4.1",
+    "playwright>=1.55.0",
+    "psycopg>=3.2.10",
+    "pygithub>=2.8.1",
+    "python-dotenv>=1.1.1",
+    "resend>=2.13.1",
+    "sqlalchemy>=2.0.43",
+    "streamlit>=1.49.1",
+    "youtube-transcript-api>=1.2.2",
+]
