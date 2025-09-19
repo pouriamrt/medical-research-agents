@@ -1,6 +1,6 @@
 from agno.team import Team
 from .all_agents import search_agent, crawler_agent, youtube_agent, email_agent, github_agent, \
-    hackernews_agent, general_agent, knowledge_agent, sql_agent, db
+    hackernews_agent, general_agent, knowledge_agent, sql_agent, pubmed_agent, db
 
 def initialize_team(model, session_state):
     """Initializes or re-initializes the research assistant team."""
@@ -16,12 +16,14 @@ def initialize_team(model, session_state):
             email_agent,
             github_agent,
             hackernews_agent,
-            general_agent
+            general_agent,
+            pubmed_agent
         ],
         description="Coordinates a team of specialist agents to handle research tasks.",
         instructions=[
             "Analyze the user query and decide which specialist(s) should handle it.",
             "Delegate tasks based on query type:",
+            "- Pubmed queries -> PubmedAgent (use only when explicitly specified in the user query to use pubmed)",
             "- Knowledge -> KnowledgeAgent",
             "- SQL queries -> SQLAgent",
             "- Web searches -> InternetSearcher",
@@ -31,13 +33,14 @@ def initialize_team(model, session_state):
             "- GitHub queries -> GitHubResearcher",
             "- Hacker News -> HackerNewsMonitor",
             "- General or multi-step queries -> GeneralAssistant",
+            "Use PubmedAgent only when explicitly specified in the user query to use pubmed.",
             "Gather all agents' findings and synthesize a coherent answer.",
             "Cite sources for any facts and maintain clarity in the final answer.",
             "Always check the conversation history (memory) for context or follow-up references.",
             "If the user asks something that was asked before, utilize remembered information instead of starting fresh.",
             "Continue delegating and researching until the query is fully answered.",
             "Avoid mentioning the function calls in the final response and make the final response beautifully formatted as well.",
-            "Make the format of the final response nice and beautiful."
+            "Make the format of the final response nice and beautiful with sections and inline citations."
         ],
         db=db,
         session_state=session_state,

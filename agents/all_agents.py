@@ -11,6 +11,7 @@ from agno.knowledge.knowledge import Knowledge
 from agno.vectordb.pgvector import PgVector, SearchType
 from agno.db.postgres import PostgresDb
 from agno.tools.postgres import PostgresTools
+from agno.tools.pubmed import PubmedTools
 from agno.knowledge.embedder.openai import OpenAIEmbedder
 from urllib.parse import urlparse, unquote
 
@@ -27,6 +28,29 @@ MODEL_NAME = os.getenv("MODEL_NAME")
 
 model = OpenAIChat(id=MODEL_NAME, api_key=OPENAI_API_KEY)
 db = InMemoryDb()
+
+# Pubmed Agent
+pubmed_agent = Agent(
+    name="PubmedAgent",
+    model=model,
+    db=db,
+    tools=[PubmedTools()],
+    description="Uses pubmed to answer questions.",
+    instructions=[
+        "Use pubmed to answer questions.",
+        "Summarize key points and include the source URL.",
+        "If the question is not in the pubmed, say so and ask the user to provide more information.",
+        "If the question is not clear, ask the user to provide more information.",
+        "Make the response nice and beautifully formatted as well with sections and inline citations."
+    ],
+    expected_output="Answer the question comprehensively based on the context provided with citations and references. If the information is not available, say 'I don't know'.",
+    markdown=True,
+    exponential_backoff=True,
+    # debug_mode=True,
+    read_chat_history=True,
+    add_history_to_context=True,
+    num_history_runs=3,
+)
 
 # Knowledge Agent DB
 PGVECTOR_URL = os.getenv("PGVECTOR_URL")
@@ -62,7 +86,8 @@ knowledge_agent = Agent(
         "Use knowledge_agent to answer questions based on the knowledge base.",
         "Summarize key points and include the source URL.",
         "If the question is not in the knowledge base, say so and ask the user to provide more information.",
-        "If the question is not clear, ask the user to provide more information."
+        "If the question is not clear, ask the user to provide more information.",
+        "Make the response nice and beautifully formatted as well with sections and inline citations."
     ],
     expected_output="Answer the question comprehensively based on the context provided with citations and references. If the information is not available, say 'I don't know'.",
     add_history_to_context=True,
@@ -235,7 +260,7 @@ general_agent = Agent(
         "If specialists provide info, synthesize it into a clear answer.",
         "If a query doesn't fit other specialists, attempt to answer directly.",
         "Maintain a professional and clear tone.",
-        "Make the response beautifully formatted as well."
+        "Make the response beautifully formatted as well with sections and inline citations."
     ],
     markdown=True,
     exponential_backoff=True

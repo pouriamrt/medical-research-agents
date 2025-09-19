@@ -31,6 +31,7 @@ st.markdown("""
 This AI team can help with:
 - Knowledge base queries
 - SQL queries
+- Pubmed queries
 - Web searches  
 - Website content extraction  
 - YouTube video analysis  
@@ -142,17 +143,20 @@ with st.sidebar:
         st.rerun()  # reload the app
     st.title("About")
     st.markdown("""
-    **How this works**:  
-    - The *coordinator* agent analyzes your query and delegates tasks to the specialist agents.  
-    - Each specialist does its part (searching, crawling, analyzing, etc.) and returns results to the coordinator.  
-    - The coordinator then synthesizes everything into a final answer which you see here.  
-    - The team has memory within a session, so you can ask follow-up questions that reference earlier answers.  
-    **Example queries**:  
-    - "What are the latest AI breakthroughs?" (uses Web Search)  
-    - "Crawl http://example.com and summarize the homepage." (uses Web Crawler)  
-    - "Summarize the YouTube video at https://youtu.be/dQw4w9WgXcQ" (uses YouTube Analyst)  
-    - "Draft an email to [email protected] about our project." (uses Email Assistant)  
-    - "Find trending Python repositories on GitHub this week." (uses GitHub Researcher)  
-    - "What's trending on Hacker News today?" (uses HackerNews Monitor)  
-    - "What was my first question to you?" (tests the team's memory)  
+    **How this works:**  
+    - The **coordinator agent** reviews your query and decides which specialist agents should handle each part.  
+    - Specialist agents (for search, crawling, YouTube, email, GitHub, Hacker News, knowledge base, SQL, and PubMed) perform their tasks and report back.  
+    - The coordinator combines all findings into a single, well-formatted answer for you.  
+    - The team remembers your conversation during this session, so you can ask follow-up questions or refer to previous answers.
+
+    **Try asking things like:**  
+    - "What are the latest AI breakthroughs?"  
+    - "Crawl http://example.com and summarize the homepage."  
+    - "Summarize the YouTube video at https://youtu.be/dQw4w9WgXcQ"  
+    - "Draft an email to alice@example.com about our project."  
+    - "Find trending Python repositories on GitHub this week."  
+    - "What's trending on Hacker News today?"  
+    - "What was my first question to you?"  
+    - "Query the database for all users who signed up in the last month."  
+    - "Search PubMed for recent papers on CRISPR."  
     """)
