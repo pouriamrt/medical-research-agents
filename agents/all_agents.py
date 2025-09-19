@@ -9,7 +9,10 @@ from agno.tools.hackernews import HackerNewsTools
 from agno.db.in_memory import InMemoryDb
 from agno.knowledge.knowledge import Knowledge
 from agno.vectordb.pgvector import PgVector, SearchType
+from agno.db.postgres import PostgresDb
+from agno.tools.postgres import PostgresTools
 from agno.knowledge.embedder.openai import OpenAIEmbedder
+from urllib.parse import urlparse, unquote
 
 import os
 from dotenv import load_dotenv
@@ -25,11 +28,27 @@ MODEL_NAME = os.getenv("MODEL_NAME")
 model = OpenAIChat(id=MODEL_NAME, api_key=OPENAI_API_KEY)
 db = InMemoryDb()
 
-pg_db_url = os.getenv("PGVECTOR_URL")
-table_name = os.getenv("PGVECTOR_COLLECTION")
+# Knowledge Agent DB
+PGVECTOR_URL = os.getenv("PGVECTOR_URL")
+PGVECTOR_TABLE = os.getenv("PGVECTOR_TABLE")
+PGVECTOR_CONTENTS_URL = os.getenv("PGVECTOR_CONTENTS_URL")
+PGVECTOR_CONTENTS_TABLE = os.getenv("PGVECTOR_CONTENTS_TABLE")
+
+model = OpenAIChat(id=MODEL_NAME, api_key=OPENAI_API_KEY)
+
+contents_db = PostgresDb(
+    db_url=PGVECTOR_CONTENTS_URL,
+    knowledge_table=PGVECTOR_CONTENTS_TABLE
+)
+
 embedder = OpenAIEmbedder(id="text-embedding-3-small", api_key=OPENAI_API_KEY)
+vector_db=PgVector(table_name=PGVECTOR_TABLE, db_url=PGVECTOR_URL, search_type=SearchType.hybrid, 
+                       embedder=embedder)
+
+
 knowledge_base = Knowledge(
-    vector_db=PgVector(table_name=table_name, db_url=pg_db_url, search_type=SearchType.hybrid, embedder=embedder),
+    vector_db=vector_db,
+    contents_db=contents_db
 )
 
 # Knowledge Agent
@@ -45,13 +64,53 @@ knowledge_agent = Agent(
         "If the question is not in the knowledge base, say so and ask the user to provide more information.",
         "If the question is not clear, ask the user to provide more information."
     ],
+    expected_output="Answer the question comprehensively based on the context provided with citations and references. If the information is not available, say 'I don't know'.",
+    add_history_to_context=True,
+    num_history_runs=3,
+    read_chat_history=True,
+    markdown=True,
+    add_knowledge_to_context=True,
+    search_knowledge=True,
+    enable_agentic_knowledge_filters=True,
+    exponential_backoff=True,
+    # debug_mode=True,
+)
+
+
+# SQL DB
+PGVECTOR_SQL_URL = os.getenv("SQL_DATABASE_URL")
+normalized = PGVECTOR_SQL_URL.replace("postgresql+psycopg://", "postgresql://")
+
+u = urlparse(normalized)
+postgres_tools = PostgresTools(
+    host=u.hostname,
+    port=u.port or 5432,
+    db_name=u.path.lstrip("/"),
+    user=unquote(u.username or ""),
+    password=unquote(u.password or "")
+)
+
+# SQL Agent
+sql_agent = Agent(
+    model=model,
+    db=db,
+    tools=[postgres_tools],
+    description="Use the postgres database to answer questions.",
+    instructions=[
+        "Use the postgres database to answer questions.", 
+        "Always check the database schema and first 2 rows of each table to decide which tables to use before running the query.",
+        "If you encounter an error, try to fix it by checking the database schema and the first 2 rows of each table.",
+        "If the question is not clear, ask the user to provide more information."
+    ],
+    expected_output="Answer the question comprehensively. If the information is not available, say 'I don't know'.",
     add_history_to_context=True,
     num_history_runs=3,
     read_chat_history=True,
     markdown=True,
     exponential_backoff=True,
-    debug_mode=True,
+    # debug_mode=True,
 )
+
 
 # Search Agent
 search_agent = Agent(

@@ -29,6 +29,8 @@ if "team" not in st.session_state:
 st.title("Research Assistant Team")
 st.markdown("""
 This AI team can help with:
+- Knowledge base queries
+- SQL queries
 - Web searches  
 - Website content extraction  
 - YouTube video analysis  

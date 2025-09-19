@@ -1,5 +1,6 @@
 from agno.team import Team
-from .all_agents import search_agent, crawler_agent, youtube_agent, email_agent, github_agent, hackernews_agent, general_agent, knowledge_agent, db
+from .all_agents import search_agent, crawler_agent, youtube_agent, email_agent, github_agent, \
+    hackernews_agent, general_agent, knowledge_agent, sql_agent, db
 
 def initialize_team(model, session_state):
     """Initializes or re-initializes the research assistant team."""
@@ -8,6 +9,7 @@ def initialize_team(model, session_state):
         model=model,                  # The base model (same as agents) acts as the coordinator brain
         members=[
             knowledge_agent,
+            sql_agent,
             search_agent,
             crawler_agent,
             youtube_agent,
@@ -21,6 +23,7 @@ def initialize_team(model, session_state):
             "Analyze the user query and decide which specialist(s) should handle it.",
             "Delegate tasks based on query type:",
             "- Knowledge -> KnowledgeAgent",
+            "- SQL queries -> SQLAgent",
             "- Web searches -> InternetSearcher",
             "- Website content -> WebCrawler",
             "- YouTube videos -> YouTubeAnalyst",
@@ -33,7 +36,8 @@ def initialize_team(model, session_state):
             "Always check the conversation history (memory) for context or follow-up references.",
             "If the user asks something that was asked before, utilize remembered information instead of starting fresh.",
             "Continue delegating and researching until the query is fully answered.",
-            "Avoid mentioning the function calls in the final response and make the final response beautifully formatted as well."
+            "Avoid mentioning the function calls in the final response and make the final response beautifully formatted as well.",
+            "Make the format of the final response nice and beautiful."
         ],
         db=db,
         session_state=session_state,
@@ -44,6 +48,7 @@ def initialize_team(model, session_state):
         enable_user_memories=True,
         read_team_history=True,
         show_members_responses=False,   # Do not show raw individual agents' answers directly to the user
+        delegate_task_to_all_members=False,
         markdown=True,
         add_member_tools_to_context=True,
         add_history_to_context=True,    # Maintain a shared history (memory) between coordinator and members
