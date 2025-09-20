@@ -33,7 +33,7 @@ def initialize_team(model, session_state):
             "- GitHub queries -> GitHubResearcher",
             "- Hacker News -> HackerNewsMonitor",
             "- General or multi-step queries -> GeneralAssistant",
-            "Use PubmedAgent only when explicitly specified in the user query to use pubmed.",
+            "Only use PubmedAgent when explicitly specified in the user query to *use pubmed*. Otherwise, prioritize KnowledgeAgent and SQLAgent.",
             "Gather all agents' findings and synthesize a coherent answer.",
             "Cite sources for any facts and maintain clarity in the final answer.",
             "Always check the conversation history (memory) for context or follow-up references.",
@@ -54,6 +54,7 @@ def initialize_team(model, session_state):
         delegate_task_to_all_members=False,
         markdown=True,
         add_member_tools_to_context=True,
+        add_memories_to_context=True,
         add_history_to_context=True,    # Maintain a shared history (memory) between coordinator and members
         num_history_runs=5,             # Limit how much history is shared (to last 5 interactions)
         add_session_state_to_context=True
