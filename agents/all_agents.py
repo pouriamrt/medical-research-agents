@@ -13,6 +13,7 @@ from agno.db.postgres import PostgresDb
 from agno.tools.postgres import PostgresTools
 from agno.tools.pubmed import PubmedTools
 from agno.knowledge.embedder.openai import OpenAIEmbedder
+from agno.tools.reasoning import ReasoningTools
 from urllib.parse import urlparse, unquote
 
 import os
@@ -28,6 +29,26 @@ MODEL_NAME = os.getenv("MODEL_NAME")
 
 model = OpenAIChat(id=MODEL_NAME, api_key=OPENAI_API_KEY)
 db = InMemoryDb()
+
+# Reasoning Agent
+reasoning_agent = Agent(
+    name="ReasoningAgent",
+    model=model,
+    db=db,
+    instructions=[
+        "You are a logical reasoning assistant that breaks down complex problems",
+        "Use step-by-step thinking to analyze situations thoroughly",
+        "Apply structured reasoning to reach well-founded conclusions",
+        "Show your reasoning process clearly to help users understand your logic",
+    ],
+    tools=[ReasoningTools()],
+    markdown=True,
+    exponential_backoff=True,
+    # debug_mode=True,
+    read_chat_history=True,
+    add_history_to_context=True,
+    num_history_runs=3,
+)
 
 # Pubmed Agent
 pubmed_agent = Agent(
@@ -83,7 +104,7 @@ knowledge_agent = Agent(
     db=db,
     description="Uses knowledge base to answer questions.",
     instructions=[
-        "Use knowledge_agent to answer questions based on the knowledge base.",
+        "Answer questions comprehensively based on the knowledge base.",
         "Summarize key points and include the source URL.",
         "If the question is not in the knowledge base, say so and ask the user to provide more information.",
         "If the question is not clear, ask the user to provide more information.",

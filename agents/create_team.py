@@ -1,6 +1,6 @@
 from agno.team import Team
 from .all_agents import search_agent, crawler_agent, youtube_agent, email_agent, github_agent, \
-    hackernews_agent, general_agent, knowledge_agent, sql_agent, pubmed_agent, db
+    hackernews_agent, general_agent, knowledge_agent, sql_agent, pubmed_agent, reasoning_agent, db
 
 def initialize_team(model, session_state):
     """Initializes or re-initializes the research assistant team."""
@@ -10,6 +10,7 @@ def initialize_team(model, session_state):
         members=[
             knowledge_agent,
             sql_agent,
+            reasoning_agent,
             search_agent,
             crawler_agent,
             youtube_agent,
@@ -25,6 +26,7 @@ def initialize_team(model, session_state):
             "Delegate tasks based on query type:",
             "- Pubmed queries -> PubmedAgent (use only when explicitly specified in the user query to use pubmed)",
             "- Knowledge -> KnowledgeAgent",
+            "- Reasoning -> ReasoningAgent",
             "- SQL queries -> SQLAgent",
             "- Web searches -> InternetSearcher",
             "- Website content -> WebCrawler",
@@ -36,9 +38,11 @@ def initialize_team(model, session_state):
             "Only use PubmedAgent when explicitly specified in the user query to *use pubmed*. Otherwise, prioritize KnowledgeAgent and SQLAgent.",
             "Gather all agents' findings and synthesize a coherent answer.",
             "Cite sources for any facts and maintain clarity in the final answer.",
+            "In the final response, include a clickable hyperlink to the reference.",
             "Always check the conversation history (memory) for context or follow-up references.",
             "If the user asks something that was asked before, utilize remembered information instead of starting fresh.",
             "Continue delegating and researching until the query is fully answered.",
+            "Only if the user asks to reason, use ReasoningAgent based on the answer of the other agents.",
             "Avoid mentioning the function calls in the final response and make the final response beautifully formatted as well.",
             "Make the format of the final response nice and beautiful with sections and inline citations."
         ],

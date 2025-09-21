@@ -31,6 +31,7 @@ st.markdown("""
 This AI team can help with:
 - Knowledge base queries
 - SQL queries
+- Reasoning queries
 - Pubmed queries
 - Web searches  
 - Website content extraction  
@@ -145,7 +146,7 @@ with st.sidebar:
     st.markdown("""
     **How this works:**  
     - The **coordinator agent** reviews your query and decides which specialist agents should handle each part.  
-    - Specialist agents (for search, crawling, YouTube, email, GitHub, Hacker News, knowledge base, SQL, and PubMed) perform their tasks and report back.  
+    - Specialist agents (for search, crawling, YouTube, email, GitHub, Hacker News, knowledge base, SQL, reasoning, and PubMed) perform their tasks and report back.  
     - The coordinator combines all findings into a single, well-formatted answer for you.  
     - The team remembers your conversation during this session, so you can ask follow-up questions or refer to previous answers.
 
@@ -158,5 +159,6 @@ with st.sidebar:
     - "What's trending on Hacker News today?"  
     - "What was my first question to you?"  
     - "Query the database for all users who signed up in the last month."  
+    - "Reason about the following question: 'What is the capital of France?'"  
     - "Search PubMed for recent papers on CRISPR."  
     """)
